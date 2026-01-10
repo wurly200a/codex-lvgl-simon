@@ -1,6 +1,7 @@
 
 #pragma once
 #include "lvgl.h"
+#include <array>
 #include <vector>
 #include <string>
 #include <functional>
@@ -25,12 +26,33 @@ private:
     std::function<void(const std::string&)> on_play_request_;
     lv_obj_t* selected_row_ = nullptr;
     std::string selected_name_;
+    std::array<lv_obj_t*, 4> panels_{};
+    std::array<lv_color_t, 4> panel_colors_{};
+    std::array<lv_color_t, 4> panel_highlight_colors_{};
+    std::array<int, 3> demo_seq_{};
+    lv_timer_t* demo_timer_ = nullptr;
+    int demo_phase_ = 0;
+    int input_index_ = 0;
+    enum class GameState {
+        Idle,
+        Showing,
+        Input,
+        Result
+    };
+    GameState state_ = GameState::Idle;
 
     struct RowData { Ui* self; std::string name; };
+    struct PanelData { Ui* self; int index; };
     static void row_event_cb(lv_event_t* e);
     static void ok_btn_event_cb(lv_event_t* e);
+    static void panel_event_cb(lv_event_t* e);
     void set_row_selected(lv_obj_t* row, const std::string& name);
     void clear_row_selected();
+    static void demo_timer_cb(lv_timer_t* t);
+    void start_demo_sequence();
+    void stop_demo_sequence();
+    void set_panel_highlight(int index, bool on);
+    void handle_panel_tap(int index);
 
 public:
     // Update the status label and OK button label based on playing state
